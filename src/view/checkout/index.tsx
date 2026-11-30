@@ -12,6 +12,7 @@ import { StickyContainerComponent } from "@/components/layout";
 import { NavHeaderComponent } from "@/components/layout/header-checkout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { usePaymentMethodCtx } from "@/context/payment-method.ctx";
@@ -73,6 +74,7 @@ export const CheckoutSessionView = () => {
   const [selectedCredit, setSelectedCredit] = useState<string | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [tncAgreed, setTncAgreed] = useState(false);
   const [validatedVoucher, setValidatedVoucher] = useState<IValidateVoucherResponse | null>(null);
   const [voucherError, setVoucherError] = useState<string | null>(null);
 
@@ -185,6 +187,7 @@ export const CheckoutSessionView = () => {
   const sessionRestrictionCopy = getSessionTypeRestrictionCopy(validatedVoucher?.session_types);
 
   const handleProcessPayment = async () => {
+    if (!tncAgreed) return;
     const handleBookingError = async (err: unknown) => {
       const data = (err as { response?: { data?: { error?: { code?: string; message?: string }; success?: boolean } } })?.response?.data;
       const code = data?.error?.code;
@@ -271,7 +274,7 @@ export const CheckoutSessionView = () => {
     <>
       <div className="flex flex-col w-full font-serif min-h-full text-brand-500">
         <NavHeaderComponent />
-        <div className="flex w-full px-4 flex-col gap-4 mt-4 pb-28">
+        <div className="flex w-full px-4 flex-col gap-4 mt-4 pb-36">
           <h3 className="font-semibold">Order Items</h3>
           <CheckoutSessionCardComponent
             time={session.time_start}
@@ -541,10 +544,25 @@ export const CheckoutSessionView = () => {
         </div>
       </div>
       <StickyContainerComponent>
-        <div className="flex w-full p-4">
+        <div className="flex w-full flex-col gap-2.5 p-4">
+          <label htmlFor="checkout-tnc" className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-brand-500">
+            <Checkbox
+              id="checkout-tnc"
+              checked={tncAgreed}
+              onCheckedChange={(v) => setTncAgreed(v === true)}
+              aria-required="true"
+              className="mt-0.5"
+            />
+            <span>
+              I have read and agree to the{" "}
+              <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="font-semibold underline">
+                Terms and Conditions
+              </a>
+            </span>
+          </label>
           <Button
             className="w-full min-h-[48px]"
-            disabled={(showCredit && !selectedCredit) || bookingPending || publicBookingPending}
+            disabled={!tncAgreed || (showCredit && !selectedCredit) || bookingPending || publicBookingPending}
             onClick={handleProcessPayment}
           >
             {(bookingPending || publicBookingPending) && <Loader2 className="h-4 w-4 animate-spin" />}
