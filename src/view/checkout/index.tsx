@@ -541,33 +541,63 @@ export const CheckoutSessionView = () => {
 
             </>
           )}
+
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-brand-100 bg-white px-4 py-3.5">
+            <p className="text-xs font-semibold text-brand-900">Purchase terms</p>
+            <ul className="flex list-disc flex-col gap-1 pl-4 text-[11px] leading-relaxed text-gray-500">
+              <li>All bookings and purchases must be paid in full at the time of booking or purchase and are non-refundable.</li>
+              <li>
+                If you cancel your class booking more than 6 hours before the scheduled class, the amount paid may be
+                converted into Sehela Space credit for future bookings.
+              </li>
+              <li>Cancellations within 6 hours before the scheduled class and no-shows receive no refund or credit.</li>
+              <li>
+                Sehela Space credit is not redeemable for cash and may only be used for eligible future bookings at Sehela
+                Space.
+              </li>
+            </ul>
+            <button
+              type="button"
+              className="mt-1 self-start text-[11px] font-semibold text-brand-700 underline underline-offset-2"
+              onClick={() => router.push("/terms-and-conditions")}
+            >
+              Read full terms and conditions
+            </button>
+          </div>
         </div>
       </div>
       <StickyContainerComponent>
         <div className="flex w-full flex-col gap-2.5 p-4">
-          <label htmlFor="checkout-tnc" className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-brand-500">
+          <label
+            htmlFor="checkout-tnc"
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-brand-100 bg-brand-25 px-3.5 py-3"
+          >
             <Checkbox
               id="checkout-tnc"
               checked={tncAgreed}
               onCheckedChange={(v) => setTncAgreed(v === true)}
               aria-required="true"
-              className="mt-0.5"
+              className="mt-0.5 size-5"
             />
-            <span>
-              I have read and agree to the{" "}
-              <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="font-semibold underline">
-                Terms and Conditions
-              </a>
+            <span className="text-xs leading-relaxed text-brand-900">
+              I have read and agree to the purchase terms above, including full payment at purchase and the
+              non-refundable policy.
             </span>
           </label>
           <Button
             className="w-full min-h-[48px]"
             disabled={!tncAgreed || (showCredit && !selectedCredit) || bookingPending || publicBookingPending}
             onClick={handleProcessPayment}
+            aria-describedby={!tncAgreed ? "checkout-tnc-hint" : undefined}
           >
             {(bookingPending || publicBookingPending) && <Loader2 className="h-4 w-4 animate-spin" />}
             {bookingPending || publicBookingPending ? "Booking..." : "Process Payment"}
           </Button>
+          {!tncAgreed && (
+            <p id="checkout-tnc-hint" className="text-center text-[11px] text-gray-500">
+              Please read and agree to the purchase terms above to continue.
+            </p>
+          )}
         </div>
       </StickyContainerComponent>
     </>
