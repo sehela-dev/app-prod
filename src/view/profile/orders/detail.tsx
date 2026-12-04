@@ -5,7 +5,7 @@ import { NavHeaderComponent } from "@/components/layout/header-checkout";
 import { Button } from "@/components/ui/button";
 import { useCompleteMemberOrder, useGetMemberOrder } from "@/hooks/api/queries/customer/orders";
 import { formatCurrency, formatDateHelper } from "@/lib/helper";
-import { fulfillmentLabel, fulfillmentStyle } from "@/lib/order-status";
+import { deliveryLabel, fulfillmentLabel, fulfillmentStyle } from "@/lib/order-status";
 import { humanizePaymentStatus } from "@/lib/pending-package-payment";
 import { AlertCircle, ExternalLink, Loader2, MapPin, Truck } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -75,7 +75,7 @@ export const OrderDetailView = () => {
           </div>
           <div className="mt-2 flex items-center justify-between text-sm">
             <span className="text-brand-400">Delivery</span>
-            <span className="font-semibold">{isThirdParty ? "Third-party delivery" : "Pickup"}</span>
+            <span className="font-semibold">{deliveryLabel(order.delivery_method)}</span>
           </div>
         </div>
 

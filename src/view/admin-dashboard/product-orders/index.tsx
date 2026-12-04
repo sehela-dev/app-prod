@@ -12,8 +12,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Textarea } from "@/components/ui/textarea";
 import { useGetAdminProductOrders, useUpdateAdminProductOrder } from "@/hooks/api/queries/admin/product-orders";
 import { formatCurrency, formatDateHelper, normalizePhoneNumber } from "@/lib/helper";
-import { fulfillmentLabel, fulfillmentStyle } from "@/lib/order-status";
-import { IAdminProductOrder, TFulfillmentStatus } from "@/types/customer-app/order.interface";
+import { deliveryLabel, fulfillmentLabel, fulfillmentStyle } from "@/lib/order-status";
+import { IAdminProductOrder, TDeliveryMethod, TFulfillmentStatus } from "@/types/customer-app/order.interface";
 import { Loader2, MessageCircle, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -62,7 +62,7 @@ export const ProductOrdersPageView = () => {
       id: "delivery_method",
       text: "Delivery",
       value: (row: IAdminProductOrder) => (
-        <p className="capitalize">{row.delivery_method === "third_party" ? "Third-party" : "Pickup"}</p>
+        <p className="capitalize">{deliveryLabel(row.delivery_method)}</p>
       ),
     },
     {
@@ -144,7 +144,7 @@ export const ProductOrdersPageView = () => {
 const AdminOrderSheet = ({ order, onClose }: { order: IAdminProductOrder | null; onClose: () => void }) => {
   const { mutateAsync, isPending } = useUpdateAdminProductOrder();
   const [status, setStatus] = useState<TFulfillmentStatus>("pending");
-  const [delivery, setDelivery] = useState<"pickup" | "third_party">("pickup");
+  const [delivery, setDelivery] = useState<TDeliveryMethod>("pickup");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
   const [notes, setNotes] = useState("");
@@ -247,7 +247,7 @@ const AdminOrderSheet = ({ order, onClose }: { order: IAdminProductOrder | null;
           {order.delivery_method === "third_party" && (
             <div className="flex flex-col gap-1 rounded-lg border border-brand-100 p-3 text-sm">
               <p className="font-semibold">
-                <Badge variant="secondary">{order.delivery_method === "third_party" ? "Third-party" : "Pickup"}</Badge>
+                <Badge variant="secondary">{deliveryLabel(order.delivery_method)}</Badge>
               </p>
               <p>{order.shipping_recipient_name || "-"}</p>
               <p className="text-xs text-gray-500">{order.shipping_phone || "-"}</p>
@@ -279,11 +279,12 @@ const AdminOrderSheet = ({ order, onClose }: { order: IAdminProductOrder | null;
 
             <div className="flex flex-col gap-1">
               <Label>Delivery method</Label>
-              <Select value={delivery} onValueChange={(v) => setDelivery(v as "pickup" | "third_party")}>
+              <Select value={delivery} onValueChange={(v) => setDelivery(v as TDeliveryMethod)}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="direct">Direct</SelectItem>
                   <SelectItem value="pickup">Pickup</SelectItem>
                   <SelectItem value="third_party">Third-party</SelectItem>
                 </SelectContent>

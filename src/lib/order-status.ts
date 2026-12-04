@@ -1,4 +1,4 @@
-import { TFulfillmentStatus } from "@/types/customer-app/order.interface";
+import { TDeliveryMethod, TFulfillmentStatus } from "@/types/customer-app/order.interface";
 
 export const FULFILLMENT_LABEL: Record<TFulfillmentStatus, string> = {
   pending: "Pending",
@@ -15,6 +15,15 @@ export const FULFILLMENT_STYLE: Record<TFulfillmentStatus, string> = {
   completed: "bg-green-50 text-green-700 border-green-200",
   canceled: "bg-gray-100 text-gray-600 border-gray-200",
 };
+
+export const DELIVERY_LABEL: Record<TDeliveryMethod, string> = {
+  direct: "Direct",
+  pickup: "Pickup",
+  third_party: "Third-party",
+};
+
+export const deliveryLabel = (method?: string | null) =>
+  DELIVERY_LABEL[(method ?? "") as TDeliveryMethod] ?? method ?? "-";
 
 export const fulfillmentLabel = (status?: string | null) =>
   FULFILLMENT_LABEL[(status ?? "") as TFulfillmentStatus] ?? status ?? "-";

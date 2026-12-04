@@ -2,7 +2,7 @@ import { IPublicPagination } from "./public.interface";
 import type { PaymentInstructions } from "./payment.interface";
 
 export type TFulfillmentStatus = "pending" | "ready_for_pickup" | "shipped" | "completed" | "canceled";
-export type TDeliveryMethod = "pickup" | "third_party";
+export type TDeliveryMethod = "pickup" | "third_party" | "direct";
 
 export interface IAddress {
   id: string;
