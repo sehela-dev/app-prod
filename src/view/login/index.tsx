@@ -3,7 +3,8 @@
 import type React from "react";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { GraduationCap, Loader2, UserRound } from "lucide-react";
+import { toast } from "sonner";
 
 import { LogoComponent } from "@/components/asset/logo";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,10 @@ const defaultValues = {
 
 const resolver = zodResolver(authLoginSchema);
 
-export default function LoginPageView() {
+/** Which area the person is signing in to. The account's role must match it. */
+type LoginIntent = "student" | "teacher";
+
+export default function LoginPageView({ mode = "student" }: { mode?: LoginIntent }) {
   const { login } = useAuthMember();
   const router = useRouter();
   const methods = useForm<AuthLoginFormValues>({ defaultValues, resolver, mode: "all" });
@@ -33,6 +37,7 @@ export default function LoginPageView() {
 
   const { mutateAsync, isPending } = useCustomerAuthLogin();
   const [googleLoading, setGoogleLoading] = useState(false);
+  const intent = mode;
 
   const getSafeRedirect = () => {
     if (typeof window === "undefined") return "/";
@@ -58,12 +63,18 @@ export default function LoginPageView() {
         const raw = res as unknown as {
           data?: {
             session?: { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number };
-            profile?: { is_profile_complete?: boolean };
+            profile?: { is_profile_complete?: boolean; role?: string };
             requires_profile_completion?: boolean;
             next_redirect?: string | null;
           };
         };
         const d = raw?.data;
+        const isTeacher = d?.profile?.role === "teacher";
+        if ((intent === "student" && isTeacher) || (intent === "teacher" && !isTeacher)) {
+          methods.setError("email", { message: "Invalid email or password" });
+          methods.setError("password", { message: "Invalid email or password" });
+          return;
+        }
         const requires =
           d?.requires_profile_completion === true ||
           d?.profile?.is_profile_complete === false ||
@@ -74,11 +85,21 @@ export default function LoginPageView() {
           expires_at: d?.session?.expires_at,
           expires_in: d?.session?.expires_in,
         });
+        toast.success("Login Success", {
+          id: "sucess",
+          description: res.message,
+          position: "top-center",
+        });
         const dest = getSafeRedirect();
         const bookingDest = dest !== "/" ? dest : "/book";
         try {
           sessionStorage.removeItem("auth.redirect");
         } catch {}
+        // Teachers skip the student profile-completion flow even when tnc is unset.
+        if (d?.profile?.role === "teacher") {
+          router.replace(dest.startsWith("/teacher") ? dest : "/teacher");
+          return;
+        }
         if (requires) {
           router.replace(`/complete-profile?next=${encodeURIComponent(d?.next_redirect && d.next_redirect !== "/complete-profile" ? d.next_redirect : bookingDest)}`);
           return;
@@ -110,7 +131,7 @@ export default function LoginPageView() {
           {/* Heading */}
           <div className="">
             <h2 className="text-2xl font-bold text-brand-500 leading-tight mb-2">Welcome Back!</h2>
-            <h3 className="text-2xl font-bold text-brand-500 leading-tight">Login</h3>
+            <h3 className="text-2xl font-bold text-brand-500 leading-tight">{intent === "teacher" ? "Teacher Login" : "Login"}</h3>
           </div>
           <FormProvider {...methods}>
             {/* Form */}
@@ -218,26 +239,42 @@ export default function LoginPageView() {
             </form>
           </FormProvider>
 
+          <Button
+            type="button"
+            variant="outline"
+            className="mb-6 min-h-[42px] w-full border-brand-500 text-brand-500 hover:bg-brand-100"
+            onClick={() => router.push(intent === "teacher" ? "/auth/login" : "/auth/teacher-login")}
+          >
+            {intent === "teacher" ? <UserRound /> : <GraduationCap />}
+            {intent === "teacher" ? "Login as Student" : "Login as Teacher"}
+          </Button>
+
           {/* Divider */}
 
           {/* Google Login */}
 
           {/* Sign Up Link */}
           <div className="text-center space-y-4 pb-12">
-            <p className="text-sm text-brand-500">
-              Don’t have an account?
-              <a
-                  href={(() => {
-                  if (typeof window === "undefined") return "/auth/sign-up";
-                  const params = new URLSearchParams(window.location.search);
-                  const r = params.get("next") ?? params.get("redirect");
-                  return r && r.startsWith("/") && !r.startsWith("//") ? `/auth/sign-up?next=${encodeURIComponent(r)}` : "/auth/sign-up";
-                })()}
-                className="ml-1 font-semibold text-brand-500 hover:text-brand-600 underline transition-colors"
-              >
-                Sign up here
-              </a>
-            </p>
+            {intent === "teacher" ? (
+              <p className="text-sm text-brand-500">
+                Teacher accounts are created by the studio. Ask your admin for access.
+              </p>
+            ) : (
+              <p className="text-sm text-brand-500">
+                Don’t have an account?
+                <a
+                    href={(() => {
+                    if (typeof window === "undefined") return "/auth/sign-up";
+                    const params = new URLSearchParams(window.location.search);
+                    const r = params.get("next") ?? params.get("redirect");
+                    return r && r.startsWith("/") && !r.startsWith("//") ? `/auth/sign-up?next=${encodeURIComponent(r)}` : "/auth/sign-up";
+                  })()}
+                  className="ml-1 font-semibold text-brand-500 hover:text-brand-600 underline transition-colors"
+                >
+                  Sign up here
+                </a>
+              </p>
+            )}
           </div>
         </div>
       </div>
