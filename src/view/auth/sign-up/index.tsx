@@ -348,11 +348,12 @@ export const SignUpViewPage = () => {
                       <FormLabel htmlFor="tnc" className="cursor-pointer text-brand-500 font-normal text-sm">
                         <p className="text-sm">
                           I confirm that I have read and accept the{" "}
-                          <a className="font-semibold text-sm underline" href="/tnc">
+                          <a className="font-semibold text-sm underline" href="/terms-and-conditions">
                             Term and Conditions{" "}
                           </a>{" "}
                           and the{" "}
-                          <a className="font-semibold text-sm underline" href="/policy">
+                          {/* shortcut: points at T&C until a privacy policy page exists, add /privacy-policy when legal copy is ready */}
+                          <a className="font-semibold text-sm underline" href="/terms-and-conditions">
                             Privacy Policy
                           </a>{" "}
                         </p>
