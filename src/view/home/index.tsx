@@ -347,8 +347,9 @@ export const HomeView = () => {
                 </div>
               ))}
               <div className="price-note">
-                All single sessions and packages must be <strong>used within 30 days of the purchase date</strong>. Once activated, the expiry
-                countdown shown above begins on the date of your <strong>first class</strong>.
+                Packages must be <strong>activated within 30 days of purchase</strong>. If no class is booked by then, the package will be{" "}
+                <strong>activated automatically</strong>. Validity starts from your first class or the auto-activation date, whichever comes
+                first.
               </div>
             </div>
             <div className="highlight-grid">
