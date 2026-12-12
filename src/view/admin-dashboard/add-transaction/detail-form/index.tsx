@@ -309,19 +309,18 @@ export const DetailFormAddTransaction = () => {
 
     // Map each unique type to its corresponding category
     const categories = Array.from(uniqueTypes)
-      .map((type) => {
+      .map((type): string | undefined => {
         switch (type) {
           case "class":
             return "booking";
-          case "package":
+          case "packages":
             return "package_purchase";
-          case "product":
+          case "buy_product":
+          case "rent_product":
             return "order";
-          default:
-            return "booking";
         }
       })
-      .filter(Boolean); // Remove null/undefined values
+      .filter((category): category is string => Boolean(category)); // Remove null/undefined values
 
     // Return unique categories
     return [...new Set(categories)];
