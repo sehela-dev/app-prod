@@ -622,11 +622,7 @@ export const DetailFormAddTransaction = () => {
                       {!discountData ? (
                         <div className="flex flex-row w-full gap-2 items-center">
                           <div className="flex w-full">
-                            <DiscountSelectComponent
-                              selecteValue={selectedVoucher}
-                              setSelectedVoucher={setSelectedVoucher}
-                              status={getCategoryFromItems()}
-                            />
+                            <DiscountSelectComponent selecteValue={selectedVoucher} setSelectedVoucher={setSelectedVoucher} />
                             {/* <Input className="w-full border-brand-100" placeholder="Input discount code here..." /> */}
                           </div>
                           <div className="col-span-2">
